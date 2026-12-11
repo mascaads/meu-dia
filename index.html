@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Dia</title>
 <meta name="theme-color" content="#04060b">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2346e0ff'/><path d='M19 33l9 9 17-19' stroke='%23031018' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='22' fill='none' stroke='%2346e0ff' stroke-width='7'/></svg>">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
@@ -225,9 +225,9 @@ a.b-card:hover, button.b-card:hover, .b-card.is-link:hover { transform: translat
   --line:var(--b-line); --line2:var(--b-line-2);
   --text:var(--b-ink); --muted:var(--b-ink-2); --faint:var(--b-ink-3);
   --accent:var(--b-cyan); --accent-soft:var(--b-acc-soft); --accent-ink:var(--b-on-acc);
-  --ok:var(--b-ok); --ok-soft:rgba(52,211,153,.13);
+  --ok:var(--b-cyan); --ok-soft:var(--b-acc-soft);
   --warn:var(--b-warn); --warn-soft:rgba(245,165,36,.13);
-  --water:#5cb3ff; --water2:var(--b-blue); --water-soft:rgba(92,179,255,.13);
+  --water:#a9d6f2; --water2:#5aa9cf; --water-soft:rgba(169,214,242,.1);
   --danger:var(--b-bad);
   --check-len:21;
 }
@@ -245,8 +245,8 @@ a.b-card:hover, button.b-card:hover, .b-card.is-link:hover { transform: translat
   --b-glow:0 0 22px -8px rgba(7,132,182,.45);
   --b-glass-edge:inset 0 0 0 1px var(--b-line),inset 0 1px 0 rgba(255,255,255,.7);
   --bg2:rgba(25,75,140,.04); --surface:rgba(255,255,255,.86);
-  --water:#1b82dc; --water2:#1563b5; --water-soft:rgba(27,130,220,.1);
-  --ok-soft:rgba(18,145,95,.1); --warn-soft:rgba(181,101,15,.1);
+  --water:#3d8fbd; --water2:#2c7299; --water-soft:rgba(61,143,189,.1);
+  --warn-soft:rgba(181,101,15,.1);
 }
 :root[data-theme="light"] body.b-app{background:radial-gradient(1100px 700px at 70% 30%,rgba(70,150,255,.14),transparent 65%),linear-gradient(180deg,var(--b-bg-2),var(--b-bg));background-attachment:fixed}
 
@@ -262,9 +262,8 @@ ul{list-style:none}
 .app{display:grid;grid-template-columns:236px minmax(0,1fr);height:100vh;height:100dvh;padding:12px 0 12px 12px;transition:opacity var(--modal-open-dur) var(--modal-ease)}
 body.focus-mode .app{opacity:0;pointer-events:none}
 .side{background:var(--b-panel);-webkit-backdrop-filter:var(--b-blur);backdrop-filter:var(--b-blur);border-radius:var(--b-r-lg);box-shadow:var(--b-glass-edge),var(--b-shadow);display:flex;flex-direction:column;padding:18px 12px 12px;gap:20px;min-height:0;overflow:auto}
-.brand{display:flex;align-items:center;gap:10px;padding:0 6px}
-.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--b-cyan);background:var(--b-acc-soft);box-shadow:inset 0 0 0 1px var(--b-acc-line),0 0 18px -6px rgba(70,224,255,.6)}
-.brand b{font-size:15.5px;font-weight:650;letter-spacing:-.01em}
+.brand{display:flex;align-items:center;gap:10px;min-height:30px;padding:0 8px}
+.brand b{font-size:16px;font-weight:600;letter-spacing:-.02em}
 .nav{position:relative;display:flex;flex-direction:column;gap:2px}
 .nav-pill{border-radius:var(--b-r);background:var(--b-raised-2);box-shadow:inset 0 0 0 1px var(--b-line-2)}
 .nav-pill::before{content:"";position:absolute;left:0;top:28%;bottom:28%;width:2px;border-radius:2px;background:var(--b-cyan);box-shadow:0 0 8px var(--b-cyan)}
@@ -286,7 +285,7 @@ body.focus-mode .app{opacity:0;pointer-events:none}
 .side-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;padding:0 4px}
 .sync{display:flex;align-items:center;gap:8px;font:500 11px/1.2 var(--b-mono);letter-spacing:.06em;color:var(--muted)}
 .sync i{width:7px;height:7px;border-radius:50%;background:var(--faint)}
-.sync.live i{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.sync.live i{background:var(--ok)}
 .sync.off i{background:var(--warn)}
 .iconbtn{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--muted);transition:background-color var(--duration-quick) var(--ease-smooth-out),color var(--duration-quick) var(--ease-smooth-out),transform var(--duration-quick) var(--ease-smooth-out)}
 .iconbtn:hover{background:var(--b-raised-2);color:var(--text)}
@@ -352,7 +351,7 @@ h2{font-size:15px;font-weight:600;letter-spacing:-.01em}
 .task .t{flex:1;min-width:0;outline:0;word-break:break-word;border-radius:6px;padding:1px 4px;margin:-1px -4px;cursor:text}
 .task .t[contenteditable="true"]{background:var(--bg2);box-shadow:0 0 0 2px var(--b-acc-line)}
 .task.done .t{color:var(--faint);text-decoration:line-through;text-decoration-color:var(--faint)}
-.task .tag{font:500 11px/1 var(--b-mono);color:var(--warn);background:var(--warn-soft);padding:5px 8px;border-radius:99px;flex:none}
+.task .tag{font:500 11px/1 var(--b-mono);color:var(--muted);flex:none}
 .acts{display:flex;gap:2px;opacity:0;transition:opacity var(--duration-quick) var(--ease-smooth-out)}
 .task:hover .acts,.task:focus-within .acts{opacity:1}
 .acts button{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--muted);transition:background-color var(--duration-quick) var(--ease-smooth-out),color var(--duration-quick) var(--ease-smooth-out)}
@@ -364,7 +363,6 @@ h2{font-size:15px;font-weight:600;letter-spacing:-.01em}
 .divider{height:1px;background:var(--line);margin:8px 10px}
 .donehead{display:flex;align-items:center;gap:8px;font:500 10.5px/1.2 var(--b-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--faint);padding:14px 10px 6px}
 
-.overdue{box-shadow:inset 0 0 0 1px rgba(245,165,36,.3),var(--b-shadow)}
 .overdue .card-h h2{color:var(--warn)}
 .progress-hero{display:flex;align-items:center;gap:18px;margin-bottom:6px}
 
@@ -399,7 +397,7 @@ h2{font-size:15px;font-weight:600;letter-spacing:-.01em}
 .wnum .left{font:500 11.5px/1.3 var(--b-mono);letter-spacing:.03em;color:var(--water);margin-top:8px}
 .wnum .left.ok{color:var(--ok)}
 .wbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.wbtns button{height:38px;border-radius:var(--b-r);background:var(--water-soft);color:var(--water);font:600 13px/1 var(--b-mono);box-shadow:inset 0 0 0 1px rgba(92,179,255,.22);transition:transform var(--duration-quick) var(--ease-smooth-out),background-color var(--duration-quick) var(--ease-smooth-out),color var(--duration-quick) var(--ease-smooth-out)}
+.wbtns button{height:38px;border-radius:var(--b-r);background:var(--water-soft);color:var(--water);font:600 13px/1 var(--b-mono);box-shadow:inset 0 0 0 1px var(--line2);transition:transform var(--duration-quick) var(--ease-smooth-out),background-color var(--duration-quick) var(--ease-smooth-out),color var(--duration-quick) var(--ease-smooth-out)}
 .wbtns button:hover{background:var(--water);color:#04121f;transform:translateY(-1px)}
 .wbtns button:active{transform:translateY(1px) scale(.96);transition-duration:var(--duration-micro)}
 .wbtns button.minus{background:var(--b-raised);color:var(--muted);box-shadow:inset 0 0 0 1px var(--b-line)}
@@ -407,7 +405,7 @@ h2{font-size:15px;font-weight:600;letter-spacing:-.01em}
 .wcustom{display:flex;gap:8px}
 .wcustom input{flex:1;min-width:0;height:38px;border-radius:var(--b-r);background:rgba(120,190,255,.05);border:0;box-shadow:inset 0 0 0 1px var(--b-line);padding:0 12px;outline:0;font-size:14px;transition:box-shadow var(--duration-fast) var(--ease-smooth-out)}
 .wcustom input::placeholder{color:var(--faint)}
-.wcustom input:focus{box-shadow:inset 0 0 0 1px var(--water),0 0 0 4px rgba(92,179,255,.12)}
+.wcustom input:focus{box-shadow:inset 0 0 0 1px var(--b-acc-line),0 0 0 4px rgba(70,224,255,.1)}
 .wcustom button{height:38px;padding:0 14px;border-radius:var(--b-r);background:var(--b-raised);box-shadow:inset 0 0 0 1px var(--b-line-2);font-weight:600;font-size:13px;color:var(--muted);transition:background-color var(--duration-quick) var(--ease-smooth-out),color var(--duration-quick) var(--ease-smooth-out)}
 .wcustom button:hover{color:var(--text);background:var(--b-raised-2)}
 .cups{display:flex;gap:4px;flex-wrap:wrap}
@@ -470,14 +468,14 @@ h2{font-size:15px;font-weight:600;letter-spacing:-.01em}
 .week7 i.na{background:transparent;border:1px dashed var(--line2)}
 .ritem .acts{opacity:0}
 .ritem:hover .acts{opacity:1}
-.streak{font:600 12px/1 var(--b-mono);color:var(--warn);min-width:34px;text-align:right}
+.streak{font:500 11.5px/1 var(--b-mono);color:var(--muted);min-width:44px;text-align:right}
 
 /* ---------- focus (modal do transitions.dev; a rede 3D fica visível atrás) ---------- */
 #focus{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;overflow:auto;visibility:hidden;background:radial-gradient(1100px 640px at 50% -14%,rgba(70,224,255,.11),transparent 62%)}
 #focus.is-open,#focus.is-closing{visibility:visible}
 .f-top{display:flex;align-items:center;justify-content:space-between;padding:20px 28px;gap:16px}
 .f-top .l{display:flex;align-items:center;gap:10px;color:var(--muted);font:500 11px/1.2 var(--b-mono);letter-spacing:.18em;text-transform:uppercase}
-.f-top .l i{width:7px;height:7px;border-radius:50%;background:var(--b-cyan);box-shadow:0 0 10px var(--b-cyan)}
+.f-top .l i{display:none}
 .f-clock{font:500 14px/1 var(--b-mono);color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.06em}
 .f-body{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:6px 24px 36px;display:flex;flex-direction:column}
 .f-hero{text-align:center;margin:14px 0 30px}
@@ -504,7 +502,7 @@ h2{font-size:15px;font-weight:600;letter-spacing:-.01em}
 .f-colh b{font:500 11.5px/1 var(--b-mono);background:var(--b-raised);box-shadow:inset 0 0 0 1px var(--b-line);padding:5px 9px;border-radius:99px;color:var(--text);letter-spacing:0}
 .f-col.rot .f-colh span{color:var(--ok)}
 .f-col.rot .f-item{font-size:16.5px;padding:15px 18px}
-.f-col.rot .f-item.now{font-size:21px;padding:22px;background:linear-gradient(135deg,var(--ok-soft),transparent 60%),var(--surface);box-shadow:inset 0 0 0 1px rgba(52,211,153,.45)}
+.f-col.rot .f-item.now{font-size:21px;padding:22px;background:linear-gradient(135deg,var(--ok-soft),transparent 60%),var(--surface);box-shadow:inset 0 0 0 1px var(--b-acc-line)}
 .f-col.rot .f-item.now .kind{color:var(--ok)}
 .f-col.rot .f-item.now .chk:not([aria-checked="true"]){box-shadow:inset 0 0 0 2px rgba(52,211,153,.5)}
 .s-ghost{opacity:1!important;background:var(--accent-soft)!important;border-color:transparent!important;box-shadow:inset 0 0 0 2px var(--b-acc-line)!important;border-radius:14px}
@@ -639,7 +637,6 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
 <div class="app">
   <aside class="side">
     <div class="brand">
-      <div class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
       <b>Meu Dia</b>
     </div>
     <nav class="nav">
@@ -678,13 +675,13 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
             <div class="card-h"><h2>Tarefas do dia</h2><span class="count" id="dCount"></span><span class="grow"></span></div>
             <form class="add" id="dAddForm" autocomplete="off">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-              <input id="dAdd" placeholder="Adicionar tarefa…" maxlength="300">
-              <span class="hint">Enter ↵</span>
+              <input id="dAdd" placeholder="Nova tarefa" maxlength="300">
+              <span class="hint">Enter</span>
             </form>
             <ul class="tasks" id="dList"></ul>
           </div>
           <div class="card overdue" id="overdueCard" hidden>
-            <div class="card-h"><h2>Ficaram pra trás</h2><span class="count" id="odCount"></span><span class="grow"></span><button class="link" id="odAll">Trazer tudo pra hoje</button></div>
+            <div class="card-h"><h2>Atrasadas</h2><span class="count" id="odCount"></span><span class="grow"></span><button class="link" id="odAll">Trazer para hoje</button></div>
             <ul class="tasks" id="odList"></ul>
           </div>
         </div>
@@ -722,7 +719,7 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
             <div class="card-h"><h2>Tarefas do mês</h2><span class="count" id="mCount"></span></div>
             <form class="add" id="mAddForm" autocomplete="off">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-              <input id="mAdd" placeholder="Algo pra fazer este mês…" maxlength="300">
+              <input id="mAdd" placeholder="Nova tarefa do mês" maxlength="300">
             </form>
             <ul class="tasks" id="mList"></ul>
           </div>
@@ -739,14 +736,14 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
       <div class="head">
         <div>
           <div class="eyebrow">Cofre</div>
-          <h1>Anotações <em>protegidas</em></h1>
+          <h1>Anotações</h1>
         </div>
         <div class="pager"><button class="pill" id="nLock" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="11" rx="3"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>Bloquear</button></div>
       </div>
       <div class="card lockcard" id="nLocked">
         <div class="lk"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="11" rx="3"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/><circle cx="12" cy="16" r="1.3" fill="currentColor"/></svg></div>
-        <h2 id="lkTitle">Digite sua senha</h2>
-        <p id="lkSub">Suas anotações ficam criptografadas.</p>
+        <h2 id="lkTitle">Digite a senha</h2>
+        <p id="lkSub">6 números.</p>
         <div class="pin" id="pin"><input id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="Senha de 6 dígitos"><div class="boxes"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
         <div class="lockmsg" id="lkMsg"></div>
       </div>
@@ -755,7 +752,7 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
           <button class="pill primary" id="nNew" style="justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nova anotação</button>
           <form class="add" id="nSearchForm" autocomplete="off" style="margin:0;height:42px" onsubmit="return false">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-            <input id="nSearch" placeholder="Buscar…">
+            <input id="nSearch" placeholder="Buscar">
           </form>
           <ul class="nlist" id="nList"></ul>
         </div>
@@ -768,16 +765,15 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
       <div class="rwrap">
         <div class="head">
           <div>
-            <div class="eyebrow">Agenda diária</div>
-            <h1>Rotina <em>de todo dia</em></h1>
-            <p class="sub">O que você colocar aqui aparece sozinho em cada dia. Escolha os dias da semana e marque no dia a dia.</p>
+            <div class="eyebrow">Aparece nos dias marcados</div>
+            <h1>Rotina diária</h1>
           </div>
         </div>
         <div class="card">
           <form class="add" id="rAddForm" autocomplete="off">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-            <input id="rAdd" placeholder="Ex.: Recarga de chips, treino, ler 10 páginas…" maxlength="200">
-            <span class="hint">Enter ↵</span>
+            <input id="rAdd" placeholder="Novo item da rotina" maxlength="200">
+            <span class="hint">Enter</span>
           </form>
           <ul id="rList"></ul>
         </div>
@@ -796,8 +792,8 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
   <div class="f-body" id="fBody"></div>
   <form class="add f-add" id="fAddForm" autocomplete="off">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-    <input id="fAdd" placeholder="Adicionar tarefa…" maxlength="300">
-    <span class="hint">Enter ↵</span>
+    <input id="fAdd" placeholder="Nova tarefa" maxlength="300">
+    <span class="hint">Enter</span>
   </form>
   <div class="f-bottom" id="fBottom"></div>
 </div>
@@ -938,7 +934,7 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
     var o={goal:d.goal};
     o.water=ml>0?FV.increment(ml):nv;
     C.days.doc(k).set(o,{merge:true});
-    if(ml>0&&cur<goalOf(k)&&nv>=goalOf(k))toast("💧 Meta de água batida! "+fmtMl(nv));
+    if(ml>0&&cur<goalOf(k)&&nv>=goalOf(k))toast("Meta de água atingida · "+fmtMl(nv));
   }
   function setGoal(ml,k){
     ml=Math.round(ml);if(!(ml>=250))return;
@@ -1019,8 +1015,8 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
       '<span class="t" data-a="edit">'+esc(t.title)+'</span>'+
       (opts.tag?'<span class="tag">'+opts.tag+'</span>':'')+
       '<div class="acts">'+
-        (opts.bring?'<button data-a="bring" title="Trazer pra hoje">'+ICON.today+'</button>':'')+
-        (opts.tomorrow&&!t.done?'<button data-a="tomorrow" title="Passar pro dia seguinte">'+ICON.next+'</button>':'')+
+        (opts.bring?'<button data-a="bring" title="Trazer para hoje">'+ICON.today+'</button>':'')+
+        (opts.tomorrow&&!t.done?'<button data-a="tomorrow" title="Passar para o dia seguinte">'+ICON.next+'</button>':'')+
         '<button class="del" data-a="del" title="Apagar">'+ICON.trash+'</button>'+
       '</div></li>';
   }
@@ -1029,14 +1025,14 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
     var eb=$("#dEyebrow");
     eb.textContent=k===t?"Hoje":k===addDays(t,1)?"Amanhã":k===addDays(t,-1)?"Ontem":(k<t?"Passado":"Planejando");
     eb.className="eyebrow"+(k<t?" past":"");
-    $("#dTitle").innerHTML=esc(fmtDay(k).split(", ")[0])+', <em>'+esc(fmtDay(k).split(", ")[1])+'</em>';
+    $("#dTitle").textContent=fmtDay(k);
     $("#dPick").value=k;
 
     var list=tasksOn(k),open=list.filter(function(x){return !x.done}),done=list.filter(function(x){return x.done});
     $("#dCount").textContent=done.length+"/"+list.length;
     var h=open.map(function(x){return taskLi(x,{drag:true,tomorrow:true})}).join("");
-    if(!list.length)h='<li class="empty">Nada por aqui ainda. Escreve a primeira tarefa aí em cima ✍️</li>';
-    else if(!open.length)h='<li class="empty">Tudo feito por hoje 🎉</li>';
+    if(!list.length)h='<li class="empty">Nenhuma tarefa neste dia.</li>';
+    else if(!open.length)h='<li class="empty">Todas as tarefas concluídas.</li>';
     if(done.length)h+='<li class="donehead">Concluídas · '+done.length+'</li>'+done.map(function(x){return taskLi(x,{})}).join("");
     $("#dList").innerHTML=h;
 
@@ -1051,7 +1047,7 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
     // focus cta
     var rs=routineOn(k),rOpen=rs.filter(function(r){return !rDone(k,r.id)}).length;
     var total=list.length+rs.length,left=open.length+rOpen,pct=total?(total-left)/total:0;
-    $("#focusCta").innerHTML=ring(pct,48,5)+'<div class="txt"><b>'+(left?"Entrar no modo foco":"Dia concluído")+'</b><span>'+(left?left+" pendente"+(left>1?"s":"")+" · só o que importa na tela":"Você zerou tudo "+(k===t?"hoje":"nesse dia"))+'</span></div>'+ICON.next;
+    $("#focusCta").innerHTML=ring(pct,48,5)+'<div class="txt"><b>'+(left?"Modo foco":"Dia concluído")+'</b><span>'+(left?left+" pendente"+(left>1?"s":""):"Nenhuma pendência")+'</span></div>'+ICON.next;
 
     renderWater(k);
 
@@ -1061,7 +1057,7 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
     $("#dRoutine").innerHTML=rs.length?rs.map(function(r){
       var on=rDone(k,r.id);
       return '<li class="task'+(on?' done':'')+'" data-rid="'+r.id+'"><button class="chk t-check" role="checkbox" aria-checked="'+on+'" aria-label="Concluir" data-a="rtoggle">'+ICON.check+'</button><span class="t" style="cursor:pointer" data-a="rtoggle">'+esc(r.title)+'</span></li>';
-    }).join(""):'<li class="empty">Sem rotina pra esse dia. <button class="link" data-view-go="routine" style="color:var(--accent)">Criar rotina</button></li>';
+    }).join(""):'<li class="empty">Sem rotina neste dia. <button class="link" data-view-go="routine" style="color:var(--accent)">Criar rotina</button></li>';
   }
   var WAVE='<svg class="wave" viewBox="0 0 200 12" preserveAspectRatio="none"><path d="M0 6 Q12.5 0 25 6 T50 6 T75 6 T100 6 T125 6 T150 6 T175 6 T200 6 V12 H0z"/></svg>';
   /* transitions.dev 36 · number subtle change: só os dígitos que mudaram trocam, subindo ou descendo */
@@ -1095,7 +1091,7 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
         '<div class="wnum">'+
           '<div class="big"><span class="t-subtle-number" id="wNum">'+fmtL(w)+'</span><small>L</small></div>'+
           '<div class="goal">de <button data-a="goal" title="Mudar meta">'+fmtL(g)+' L</button> hoje</div>'+
-          '<div class="left'+(left?'':' ok')+'">'+(left?'Faltam '+fmtMl(left):'Meta batida ✓')+'</div>'+
+          '<div class="left'+(left?'':' ok')+'">'+(left?'Faltam '+fmtMl(left):'Meta atingida')+'</div>'+
         '</div>'+
       '</div>'+
       '<div class="cups">'+Array.from({length:Math.min(cups,24)},function(_,i){return '<i class="'+(i<filled?'on':'')+'"></i>'}).join("")+'</div>'+
@@ -1108,7 +1104,7 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
   /* ---------- month ---------- */
   function renderMonth(){
     var m=S.month,y=+m.slice(0,4),mo=+m.slice(5,7)-1;
-    $("#mTitle").innerHTML=cap(MO[mo])+' <em>'+y+'</em>';
+    $("#mTitle").textContent=cap(MO[mo])+" "+y;
     var first=new Date(y,mo,1),start=new Date(y,mo,1-first.getDay());
     var last=new Date(y,mo+1,0),cells=Math.ceil((first.getDay()+last.getDate())/7)*7;
     var t=todayKey(),h="";
@@ -1133,11 +1129,11 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
 
     var mt=monthTasks(m),mdn=mt.filter(function(x){return x.done}).length;
     $("#mCount").textContent=mt.length?mdn+"/"+mt.length:"";
-    $("#mList").innerHTML=mt.length?mt.map(function(x){return taskLi(x,{})}).join(""):'<li class="empty">Metas e pendências do mês, sem dia certo.</li>';
+    $("#mList").innerHTML=mt.length?mt.map(function(x){return taskLi(x,{})}).join(""):'<li class="empty">Nenhuma tarefa do mês.</li>';
     $("#mStats").innerHTML=
       '<div class="stat"><b>'+doneMonth+'<span style="font-size:14px;color:var(--muted)">/'+totalMonth+'</span></b><span>tarefas feitas</span></div>'+
-      '<div class="stat"><b style="color:var(--water)">'+waterDays+'</b><span>dias com meta de água</span></div>'+
-      '<div class="stat"><b style="color:var(--ok)">'+routineFull+'</b><span>dias com rotina 100%</span></div>'+
+      '<div class="stat"><b>'+waterDays+'</b><span>dias com meta de água</span></div>'+
+      '<div class="stat"><b>'+routineFull+'</b><span>dias com rotina completa</span></div>'+
       '<div class="stat"><b>'+(totalMonth?Math.round(doneMonth/totalMonth*100):0)+'%</b><span>aproveitamento</span></div>';
   }
 
@@ -1155,7 +1151,7 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
   }
   function renderRoutine(){
     var list=routineAll();
-    if(!list.length){$("#rList").innerHTML='<li class="empty">Nenhum item ainda. Ex.: “recarga de chips”, “beber creatina”, “revisar campanhas”.</li>';return}
+    if(!list.length){$("#rList").innerHTML='<li class="empty">Nenhum item na rotina.</li>';return}
     var t=todayKey();
     $("#rList").innerHTML=list.map(function(r){
       var days=r.days||[0,1,2,3,4,5,6];
@@ -1165,7 +1161,7 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
         '<span class="grip" style="opacity:1">'+ICON.grip+'</span>'+
         '<span class="t" data-a="redit">'+esc(r.title)+'</span>'+
         '<div class="week7" title="Últimos 7 dias">'+wk+'</div>'+
-        '<span class="streak" title="Sequência">'+(st?'🔥'+st:'')+'</span>'+
+        '<span class="streak" title="Dias seguidos">'+(st?st+(st===1?" dia":" dias"):'')+'</span>'+
         '<div class="wdays">'+WD1.map(function(l,i){return '<button data-wd="'+i+'" class="'+(days.indexOf(i)>-1?'on':'')+'" title="'+WD[i]+'">'+l+'</button>'}).join("")+'</div>'+
         '<div class="acts"><button class="del" data-a="rdel" title="Remover">'+ICON.trash+'</button></div>'+
       '</li>';
@@ -1238,8 +1234,8 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
   }
   function renderLock(){
     var setup=!V.meta;
-    $("#lkTitle").textContent=setup?(V.setupPin?"Confirme a senha":"Crie sua senha"):"Digite sua senha";
-    $("#lkSub").textContent=setup?(V.setupPin?"Digite os mesmos 6 números de novo.":"Escolha 6 números. Ela protege e criptografa suas anotações."):"Suas anotações ficam criptografadas.";
+    $("#lkTitle").textContent=setup?(V.setupPin?"Confirme a senha":"Crie uma senha"):"Digite a senha";
+    $("#lkSub").textContent=setup?(V.setupPin?"Os mesmos 6 números.":"6 números. Ela criptografa as anotações."):"6 números.";
     pinState();
   }
   function sortedNotes(){
@@ -1263,12 +1259,12 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
   }
   function renderEditor(){
     V.edId=V.sel;var el=$("#nEditor");
-    if(!V.sel){el.innerHTML='<div class="nempty"><b>Guarde o que precisar aqui</b>Senhas, logins, dados de contas, números…<br>Clique em “Nova anotação”.</div>';return}
+    if(!V.sel){el.innerHTML='<div class="nempty"><b>Nenhuma anotação aberta</b>Escolha uma na lista ou crie uma nova.</div>';return}
     var n=V.dec[V.sel];
     el.innerHTML='<div class="nbar"><span class="saved" id="nSaved">'+(n.updatedAt?"Salvo · "+fmtWhen(n.updatedAt):"")+'</span>'+
       '<button class="pill" data-na="copy">Copiar texto</button><button class="pill del" data-na="del">'+ICON.trash+'Apagar</button></div>'+
       '<input class="ntitle" id="nTitle" placeholder="Título" maxlength="120">'+
-      '<textarea id="nBody" placeholder="Escreva aqui… (ex.: e-mail, senha, conta, observações)" spellcheck="false"></textarea>';
+      '<textarea id="nBody" placeholder="Escreva aqui" spellcheck="false"></textarea>';
     $("#nTitle").value=n.title||"";$("#nBody").value=n.body||"";
   }
   function syncEditorFromRemote(id){
@@ -1333,25 +1329,25 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
       .concat(rs.map(function(r){return {id:r.id,title:r.title,done:rDone(k,r.id),kind:"rotina",type:"r"}}));
     var open=items.filter(function(x){return !x.done}),done=items.filter(function(x){return x.done});
     var pct=items.length?done.length/items.length:0;
-    var h='<div class="f-hero"><h1>'+(open.length?(open.length===1?"Só mais <em style=\"color:var(--accent)\">uma</em>":"<em style=\"color:var(--accent)\">"+open.length+"</em> coisas"):"Pronto")+'</h1>'+
+    var h='<div class="f-hero"><h1>'+(open.length?(open.length===1?"1 pendente":open.length+" pendentes"):"Tudo concluído")+'</h1>'+
       '<p>'+(k===todayKey()?"Hoje":fmtDay(k))+' · '+done.length+' de '+items.length+' concluídas</p>'+
       '<div class="f-prog"><i style="width:'+(pct*100)+'%"></i></div></div>';
     function fItem(x,now){return '<button class="f-item'+(now?' now':'')+(x.done?' isdone':'')+'" data-fid="'+x.id+'" data-ft="'+x.type+'"><span class="chk t-check'+(x.done?' on':'')+'" aria-checked="'+!!x.done+'">'+ICON.check+'</span><span class="txt">'+esc(x.title)+'</span>'+(now?'<span class="kind">agora</span>':'')+'</button>'}
     var tOpen=open.filter(function(x){return x.type==="t"}),rOpenL=open.filter(function(x){return x.type==="r"});
     var tDone=done.filter(function(x){return x.type==="t"}),rDoneL=done.filter(function(x){return x.type==="r"});
-    if(!items.length)h+='<div class="f-clear"><div class="big">📝</div><h2>Nenhuma tarefa ainda</h2><p>Anota as tarefas do dia e volta aqui.</p></div>';
-    else if(!open.length)h+='<div class="f-clear"><div class="big">🎉</div><h2>Tudo feito.</h2><p>Dia zerado. Descansa que você merece.</p></div>';
+    if(!items.length)h+='<div class="f-clear"><h2>Nenhuma tarefa</h2><p>Adicione abaixo.</p></div>';
+    else if(!open.length)h+='<div class="f-clear"><h2>Tudo concluído</h2><p>Nenhuma pendência neste dia.</p></div>';
     if(items.length&&open.length){
       h+='<div class="f-cols'+(rs.length&&ts.length?'':' one')+'">';
       if(ts.length){
         h+='<div class="f-col"><div class="f-colh"><span>Tarefas</span><b>'+tDone.length+'/'+ts.length+'</b></div><div class="f-list">'+
-          (tOpen.length?tOpen.map(function(x,i){return fItem(x,i===0)}).join(""):'<div class="f-ok">Tarefas zeradas ✓</div>')+'</div>'+
+          (tOpen.length?tOpen.map(function(x,i){return fItem(x,i===0)}).join(""):'<div class="f-ok">Tarefas concluídas</div>')+'</div>'+
           (tDone.length?'<details class="f-done"'+(fDoneOpen?' open':'')+'><summary>Concluídas · '+tDone.length+'</summary>'+tDone.map(function(x){return fItem(x)}).join("")+'</details>':'')+'</div>';
       }
       if(rs.length){
         h+='<div class="f-col rot"><div class="f-colh"><span>Rotina de hoje</span><b>'+rDoneL.length+'/'+rs.length+'</b></div><div class="f-list">'+
           rOpenL.map(function(x,i){return fItem(x,!tOpen.length&&i===0)}).join("")+rDoneL.map(function(x){return fItem(x)}).join("")+
-          (!rOpenL.length?'<div class="f-ok">Rotina completa ✓</div>':'')+'</div></div>';
+          (!rOpenL.length?'<div class="f-ok">Rotina concluída</div>':'')+'</div></div>';
       }
       h+='</div>';
     }
@@ -1360,7 +1356,7 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
     var w=water(k),g=goalOf(k);
     $("#fBottom").innerHTML=
       '<div class="f-chip"><span style="color:var(--water);display:flex">'+ICON.drop.replace(/11/g,"15")+'</span><span>'+fmtL(w)+' / '+fmtL(g)+' L</span><div class="bar w mini"><i style="width:'+Math.min(100,w/g*100)+'%"></i></div><button data-fml="250">+250 ml</button></div>'+
-      '<div class="f-chip timer"><span class="tt" id="fTimer">'+fmtTimer()+'</span><button data-ft2="toggle">'+(timer.run?"Pausar":"Iniciar")+'</button><button class="ghost" data-ft2="mode" title="Trocar duração">'+(timer.len/60)+' min</button>'+(timer.left!==timer.len?'<button class="ghost" data-ft2="reset" title="Zerar">↺</button>':'')+'</div>';
+      '<div class="f-chip timer"><span class="tt" id="fTimer">'+fmtTimer()+'</span><button data-ft2="toggle">'+(timer.run?"Pausar":"Iniciar")+'</button><button class="ghost" data-ft2="mode" title="Trocar duração">'+(timer.len/60)+' min</button>'+(timer.left!==timer.len?'<button class="ghost" data-ft2="reset">Zerar</button>':'')+'</div>';
   }
   var focusDay=null,fDoneOpen=false;
   var timer={len:25*60,left:25*60,run:false,int:null};
@@ -1371,7 +1367,7 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
       timer.left=Math.round((end-Date.now())/1000);
       var el=$("#fTimer");if(el)el.textContent=fmtTimer();
       document.title=timer.run?fmtTimer()+" · Foco":"Meu Dia";
-      if(timer.left<=0){clearInterval(timer.int);timer.run=false;timer.left=timer.len;document.title="Meu Dia";beep();toast("⏰ Tempo de foco acabou! Respira um pouco.");if(focusOn)renderFocus()}
+      if(timer.left<=0){clearInterval(timer.int);timer.run=false;timer.left=timer.len;document.title="Meu Dia";beep();toast("Tempo de foco encerrado");if(focusOn)renderFocus()}
     },250)}else{clearInterval(timer.int);document.title="Meu Dia"}
     renderFocus();
   }
@@ -1408,7 +1404,7 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
   $("#mPrev").onclick=function(){var d=parse(S.month+"-01");d.setMonth(d.getMonth()-1);S.month=monthKey(key(d));render()};
   $("#mNext").onclick=function(){var d=parse(S.month+"-01");d.setMonth(d.getMonth()+1);S.month=monthKey(key(d));render()};
   $("#mToday").onclick=function(){S.month=monthKey(todayKey());render()};
-  $("#odAll").onclick=function(){var t=todayKey();overdue().forEach(function(x){moveTask(x.id,t)});toast("Tudo trazido pra hoje")};
+  $("#odAll").onclick=function(){var t=todayKey();overdue().forEach(function(x){moveTask(x.id,t)});toast("Tarefas trazidas para hoje")};
 
   function startEdit(span,save){
     span.contentEditable="true";span.focus();
@@ -1431,7 +1427,7 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
         setTimeout(function(){if(S.tasks[id]&&!S.tasks[id].done)toggleTask(id)},checkMs());
         break;
       case"del":delTask(id);break;
-      case"tomorrow":moveTask(id,addDays(S.tasks[id].date||S.cur,1));toast("Movida pra "+fmtShort(addDays(S.tasks[id].date,0)));break;
+      case"tomorrow":moveTask(id,addDays(S.tasks[id].date||S.cur,1));toast("Movida para "+fmtShort(addDays(S.tasks[id].date,0)));break;
       case"bring":moveTask(id,todayKey());break;
       case"edit":if(a.isContentEditable)return;startEdit(a,function(v){patchTask(id,{title:v})});break;
     }
@@ -1500,7 +1496,7 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
     var cell=e.target.closest(".cell");if(!cell)return;var k=cell.dataset.date;
     if(e.target.closest(".qi"))return;
     if(e.target.closest("[data-a=qadd]")){
-      var inp=document.createElement("input");inp.className="qi";inp.placeholder="Nova tarefa…";inp.maxLength=300;
+      var inp=document.createElement("input");inp.className="qi";inp.placeholder="Nova tarefa";inp.maxLength=300;
       cell.querySelector(".top").after(inp);inp.focus();
       inp.onkeydown=function(ev){if(ev.key==="Enter"){addTask(inp.value,k);inp.value=""}if(ev.key==="Escape"){inp.value="";inp.blur()}};
       inp.onblur=function(){if(inp.value.trim())addTask(inp.value,k);inp.remove();schedule()};
@@ -1555,7 +1551,7 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
   render();
 })();
 </script>
-<script>window.BRAIN_BG={x:0.6,y:0.5,s:0.42,a:0.8};</script>
+<script>window.BRAIN_BG={x:0.6,y:0.5,s:0.42,a:0.5};</script>
 <script>
 /* Brain UI · fundo 3D: rede neural girando devagar atrás da tela.
    Leve: 96 pontos, ligações calculadas uma vez só, 30 qps, para sozinha com a aba escondida,
