@@ -218,7 +218,7 @@ a.b-card:hover, button.b-card:hover, .b-card.is-link:hover { transform: translat
 }
 
 /* ==========================================================================
-   Meu Dia · tela do Brain · estilo espaço (fundo escuro, estrelas, órbita do dia)
+   Meu Dia · tela do Brain · estilo espaço (fundo escuro, estrelas, tarefas no centro)
    ========================================================================== */
 :root{
   --panel-w:360px;--gap:16px;--check-len:21;
@@ -236,7 +236,7 @@ body.b-app{background:
 body.b-app::before{display:none}
 #stars,#galaxy{position:fixed;pointer-events:none}
 #stars{inset:0;width:100%;height:100%;z-index:-2}
-#galaxy{--gs:min(900px,120vmin);left:calc(var(--gs) * -.28);bottom:calc(var(--gs) * -.37);width:var(--gs);height:var(--gs);z-index:-1;opacity:.5;transform:perspective(1600px) rotateX(66deg) rotate(0deg)}
+#galaxy{--gs:min(900px,120vmin);left:calc(var(--gs) * -.28);bottom:calc(var(--gs) * -.37);width:var(--gs);height:var(--gs);z-index:-1;opacity:.28;transform:perspective(1600px) rotateX(66deg) rotate(0deg)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden}
 body{font-size:14px;line-height:1.45}
@@ -265,6 +265,8 @@ kbd{font:500 10px/1 var(--b-mono);color:var(--ink-3);padding:3px 5px;border-radi
 /* ---------- moldura ---------- */
 .page{display:grid;grid-template-columns:minmax(0,1fr) var(--panel-w);gap:var(--gap);height:100vh;padding:var(--gap);transition:opacity var(--modal-open-dur) var(--modal-ease)}
 body.focus-mode .page{opacity:0;pointer-events:none}
+.page.solo{grid-template-columns:minmax(0,1fr)}
+.page.solo .panel{display:none}
 .stage{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column}
 .topbar{display:flex;align-items:center;gap:16px;height:40px;padding:0 4px 0 24px;flex:none}
 .mark{font-weight:600;font-size:15px;letter-spacing:-.02em;white-space:nowrap}
@@ -288,19 +290,28 @@ body.focus-mode .page{opacity:0;pointer-events:none}
 h1{font-size:32px;line-height:1.1;font-weight:600;letter-spacing:-.025em}
 .nav3{display:flex;gap:2px;padding-bottom:2px}
 
-/* ---------- Dia: órbita do dia + rotina ---------- */
-.dayscene{flex:1;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;padding:6px 0}
-.daystat{padding-left:2px;min-width:150px}
-.daystat .big{display:block;font-size:92px;font-weight:300;line-height:.95;letter-spacing:-.05em}
-.daystat .lbl{display:block;color:var(--ink-2);font-size:14px;margin-top:6px}
-.mini{margin:26px 0 0;display:grid;gap:12px}
-.mini div{display:flex;align-items:baseline;justify-content:space-between;gap:22px}
-.mini dt{font:500 10.5px/1.2 var(--b-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
-.mini dd{margin:0;font:500 13px/1 var(--b-mono);color:var(--ink);font-variant-numeric:tabular-nums}
-.orbit-slot{position:relative;align-self:stretch;min-height:0}
-.orbit-slot canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* ---------- Dia: tarefas no centro, rotina embaixo ---------- */
+#m-day>*{width:100%;max-width:860px;margin-left:auto;margin-right:auto}
+.dsum{display:flex;flex-wrap:wrap;align-items:baseline;margin-top:10px;font-size:13.5px;color:var(--ink-2)}
+.dsum>span+span::before{content:"·";margin:0 10px;color:var(--ink-3)}
+.dsum b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+#m-day .cmd.dadd{flex:none;height:58px;margin:22px auto 6px;padding:0 18px;gap:14px;border:0;border-radius:14px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line-2);transition:box-shadow var(--duration-fast) var(--ease-smooth-out)}
+#m-day .cmd.dadd:focus-within{box-shadow:inset 0 0 0 1px var(--acc-line)}
+.dadd input{font-size:17px}
+.dtasks{flex:1;min-height:120px;overflow-y:auto;padding:4px 0 12px}
+#odBox{margin-top:8px;padding-top:4px;border-top:1px solid var(--line)}
+#m-day .p-sec{margin:16px 14px 6px}
+#m-day .task{gap:14px;padding:13px 14px;border-radius:14px}
+#m-day .task .t{font-size:17px}
+#m-day .task .chk{width:24px;height:24px}
+#m-day .task .tag{font-size:11.5px}
+#m-day .acts{opacity:.45}
+#m-day .task:hover .acts,#m-day .task:focus-within .acts{opacity:1}
+#m-day .acts button{width:36px;height:36px;border-radius:10px}
+#m-day .grip{margin:0 -8px 0 -10px}
+#m-day .empty{font-size:15px;text-align:left;padding:16px 14px 16px 52px}
 
-.rstrip{flex:none;padding:14px 0 2px;border-top:1px solid var(--line)}
+.rstrip{flex:none;padding:12px 0 2px;border-top:1px solid var(--line)}
 .rstrip-h{display:flex;align-items:center;justify-content:space-between}
 .rchips{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px;max-height:76px;overflow:auto}
 .rchip{display:inline-flex;align-items:center;gap:10px;height:34px;padding:0 6px 0 0;font-size:14px;color:var(--ink);transition:color var(--duration-quick) var(--ease-smooth-out)}
@@ -442,13 +453,13 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
 #focus.is-open,#focus.is-closing{visibility:visible}
 .f-top{display:flex;align-items:center;gap:16px;padding:22px 28px 0;flex:none}
 .f-clock{margin-left:auto;font:500 13px/1 var(--b-mono);letter-spacing:.08em;color:var(--ink-3)}
-.f-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;padding:10px 40px 26px;max-width:1280px;width:100%;margin:0 auto}
+.f-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:32px;padding:10px 40px 26px;max-width:1280px;width:100%;margin:0 auto}
 .f-left{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:0}
-.f-orbit{position:relative;width:100%;flex:1;min-height:140px;max-height:360px}
-.f-orbit canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .f-timer{text-align:center}
-.f-timer b{display:block;font:300 64px/1 var(--b-font);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.f-timer .label{display:block;margin-top:10px}
+.f-timer b{display:block;font:200 112px/1 var(--b-font);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.f-bar{width:min(300px,80%);height:2px;margin:22px auto 0;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}
+.f-bar i{display:block;height:100%;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform 1s linear}
+.f-timer .label{display:block;margin-top:14px}
 .f-ctl{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
 .f-right{display:flex;flex-direction:column;min-height:0}
 .f-hero{flex:none;margin:8px 0 22px}
@@ -496,7 +507,7 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
 /* ---------- janelas menores (mínimo do Brain: 760×500) ---------- */
 @media (max-width:1100px){
   :root{--panel-w:320px}
-  .daystat .big{font-size:76px}
+  .f-timer b{font-size:88px}
 }
 @media (max-width:940px){
   :root{--panel-w:272px;--gap:12px}
@@ -506,27 +517,30 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
   .modes .t-tab kbd{display:none}
   .topbar .sync span{display:none}
   h1{font-size:26px}
-  .daystat{min-width:110px}
-  .daystat .big{font-size:64px}
-  .mini{margin-top:18px}
-  .mini div{gap:12px}
   .task .t{font-size:13.5px}
+  #m-day .task .t,.dadd input{font-size:16px}
+  #m-day .task{gap:12px;padding:11px 10px}
+  #m-day .cmd.dadd{height:52px;margin-top:16px}
   .task{gap:10px;padding:8px}
   .p-scroll{padding:0 4px 10px}
   .p-head{padding:18px 16px 10px}
   .cmd{margin:0 16px 8px}
   .f-main{padding:6px 22px 18px;gap:22px}
   .f-hero h1{font-size:32px}
-  .f-timer b{font-size:48px}
+  .f-timer b{font-size:68px}
 }
 @media (max-height:620px){
   .mode{padding-top:14px}
   h1{font-size:26px}
   .eyebrow{margin-bottom:6px}
   .rchips{max-height:38px}
+  #m-day .cmd.dadd{height:48px;margin-top:12px}
+  #m-day .task{padding-top:9px;padding-bottom:9px}
+  .dsum{margin-top:6px}
 }
 @media (prefers-reduced-motion: reduce){
   .mode.on>*,.pmode.on>*{animation:none!important}
+  .f-bar i{transition:none}
 }
 </style>
 </head>
@@ -551,7 +565,10 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
     <!-- DIA -->
     <div class="mode" id="m-day">
       <div class="hello">
-        <div><div class="eyebrow" id="dEyebrow"></div><h1 id="dHello"></h1></div>
+        <div>
+          <div class="eyebrow" id="dEyebrow"></div><h1 id="dHello"></h1>
+          <p class="dsum"><span><b class="t-subtle-number" id="coreNum">0</b> <span id="coreLbl">pendentes</span></span><span>Tarefas <b id="stT">0/0</b></span><span>Rotina <b id="stR">0/0</b></span></p>
+        </div>
         <div class="nav3">
           <button class="btn sq" id="dPrev" aria-label="Dia anterior" title="Dia anterior (←)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
           <button class="btn" id="dToday">Hoje</button>
@@ -559,13 +576,16 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
           <label class="btn sq datepick" title="Escolher data"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg><input type="date" id="dPick" aria-label="Escolher data"></label>
         </div>
       </div>
-      <div class="dayscene">
-        <div class="daystat">
-          <b class="big t-subtle-number" id="coreNum">0</b>
-          <span class="lbl" id="coreLbl">pendentes</span>
-          <dl class="mini"><div><dt>Tarefas</dt><dd id="stT">0/0</dd></div><div><dt>Rotina</dt><dd id="stR">0/0</dd></div></dl>
+      <form class="cmd dadd" id="dAddForm" autocomplete="off">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <input id="dAdd" placeholder="Nova tarefa" maxlength="300" aria-label="Nova tarefa"><kbd>N</kbd>
+      </form>
+      <div class="dtasks">
+        <ul id="dList"></ul>
+        <div id="odBox" hidden>
+          <div class="p-sec warn"><span class="label">Atrasadas<b id="odCount"></b></span><button class="lnk" id="odAll">Trazer para hoje</button></div>
+          <ul id="odList"></ul>
         </div>
-        <div class="orbit-slot" id="orbitSlot"><canvas id="orbit" aria-hidden="true"></canvas></div>
       </div>
       <div class="rstrip">
         <div class="rstrip-h"><span class="label">Rotina<b id="rProg"></b></span><button class="lnk" data-mode-go="routine">Editar</button></div>
@@ -619,20 +639,6 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
   </section>
 
   <aside class="panel">
-    <div class="pmode" id="p-day">
-      <div class="p-head"><span class="label">Tarefas</span><span class="label"><b id="dCount"></b></span></div>
-      <form class="cmd" id="dAddForm" autocomplete="off">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        <input id="dAdd" placeholder="Nova tarefa" maxlength="300" aria-label="Nova tarefa"><kbd>N</kbd>
-      </form>
-      <div class="p-scroll">
-        <ul id="dList"></ul>
-        <div id="odBox" hidden>
-          <div class="p-sec warn"><span class="label">Atrasadas<b id="odCount"></b></span><button class="lnk" id="odAll">Trazer para hoje</button></div>
-          <ul id="odList"></ul>
-        </div>
-      </div>
-    </div>
     <div class="pmode" id="p-month">
       <div class="p-head"><span class="label">Tarefas do mês</span><span class="label"><b id="mCount"></b></span></div>
       <form class="cmd" id="mAddForm" autocomplete="off">
@@ -668,8 +674,7 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
   <div class="f-top"><span class="mark">Modo foco</span><span class="f-clock" id="fClock"></span><button class="btn" id="fExit">Sair <kbd>Esc</kbd></button></div>
   <div class="f-main">
     <div class="f-left">
-      <div class="f-orbit"><canvas id="fOrbit" aria-hidden="true"></canvas></div>
-      <div class="f-timer"><b id="fTimer">25:00</b><span class="label" id="fState">Foco</span></div>
+      <div class="f-timer"><b id="fTimer">25:00</b><div class="f-bar" aria-hidden="true"><i id="fBar"></i></div><span class="label" id="fState">Foco</span></div>
       <div class="f-ctl" id="fCtl"></div>
     </div>
     <div class="f-right">
@@ -862,7 +867,7 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
     moveTo(activeTab(),!first);
     document.querySelectorAll(".mode").forEach(function(m){m.classList.toggle("on",m.id==="m-"+S.view)});
     document.querySelectorAll(".pmode").forEach(function(m){m.classList.toggle("on",m.id==="p-"+S.view)});
-    if(S.view==="day")requestAnimationFrame(sizeOrbit);
+    $(".page").classList.toggle("solo",S.view==="day");
   }
   tabs.forEach(function(tab){tab.addEventListener("click",function(){
     var v=tab.dataset.mode;if(v==="day"&&S.view==="day")S.cur=todayKey();if(v==="month")S.month=monthKey(S.cur);go(v);
@@ -888,52 +893,6 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
   }
   function setNum(el,str,dir){if(el.getAttribute("aria-label")===str&&el.textContent===str)return;var prev=el.textContent;if(prev===str)return;if(el.dataset.ready&&!reduce)subtleNum(el,prev,str,dir);else{el.textContent=str;el.setAttribute("aria-label",str)}el.dataset.ready=1}
 
-  /* ---------- órbita do dia (canvas 2D, desenhada só quando algo muda) ---------- */
-  function fitCanvas(cv){
-    var b=cv.parentNode,w=b.clientWidth,h=b.clientHeight;if(!w||!h)return false;if(cv._w===w&&cv._h===h)return true;
-    var d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv._w=w;cv._h=h;cv._d=d;return true;
-  }
-  /* t: marcador na órbita de fora (0..1; null = sem marcador) · p: progresso na órbita de dentro · label: texto do marcador */
-  function orbitDraw(cv,o){
-    if(!cv._w)return;var w=cv._w,h=cv._h,g=cv.getContext("2d");g.setTransform(cv._d,0,0,cv._d,0,0);g.clearRect(0,0,w,h);
-    var TAU=Math.PI*2,A0=Math.PI/2,cx=w/2,cy=h/2,rx=Math.min(w/2-30,h*1.3),ry=rx*.3,tl=-.14,ct=Math.cos(tl),sn=Math.sin(tl);
-    var pr=Math.min(rx*.26,h*.22),K2=.7,p=Math.max(0,Math.min(1,o.p||0)),t=o.t;
-    function pt(k,phi){var x=Math.cos(phi)*rx*k,y=Math.sin(phi)*ry*k;return [cx+x*ct-y*sn,cy+x*sn+y*ct]}
-    function path(k,a,b,back,style,lw){
-      g.beginPath();var on=false,n=Math.max(2,Math.ceil((b-a)/.02));
-      for(var i=0;i<=n;i++){var phi=a+(b-a)*i/n;if((Math.sin(phi)<0)!==back){on=false;continue}var q=pt(k,phi);if(on)g.lineTo(q[0],q[1]);else{g.moveTo(q[0],q[1]);on=true}}
-      g.strokeStyle=style;g.lineWidth=lw;g.lineCap="round";g.stroke();
-    }
-    function layer(back){
-      path(1,0,TAU,back,"rgba(210,224,255,.13)",1);
-      if(t!=null&&t>.002)path(1,A0,A0+TAU*t,back,"rgba(210,224,255,.32)",1.2);
-      path(K2,0,TAU,back,"rgba(210,224,255,.08)",1);
-      if(p>.002)path(K2,A0,A0+TAU*Math.min(p,.9999),back,"rgba(70,224,255,.8)",2);
-      if(t!=null){var phi=A0+TAU*t;if((Math.sin(phi)<0)===back){var q=pt(1,phi);g.save();g.shadowColor="rgba(150,235,255,.8)";g.shadowBlur=8;g.fillStyle="#eafcff";g.beginPath();g.arc(q[0],q[1],3.2,0,TAU);g.fill();g.restore()}}
-    }
-    layer(true);
-    var halo=g.createRadialGradient(cx,cy,pr*.9,cx,cy,pr*1.5);halo.addColorStop(0,"rgba(70,150,255,.1)");halo.addColorStop(1,"rgba(70,150,255,0)");
-    g.fillStyle=halo;g.beginPath();g.arc(cx,cy,pr*1.5,0,TAU);g.fill();
-    var body=g.createRadialGradient(cx-pr*.45,cy-pr*.5,pr*.05,cx,cy,pr);body.addColorStop(0,"#21365a");body.addColorStop(.55,"#0b1628");body.addColorStop(1,"#03060d");
-    g.fillStyle=body;g.beginPath();g.arc(cx,cy,pr,0,TAU);g.fill();
-    g.strokeStyle="rgba(140,205,255,.26)";g.lineWidth=1;g.beginPath();g.arc(cx,cy,pr-.5,Math.PI*1.02,Math.PI*1.72);g.stroke();
-    layer(false);
-    g.textAlign="center";g.textBaseline="middle";
-    if(o.hours){g.font="500 10px ui-monospace,'SF Mono',Menlo,monospace";g.fillStyle="rgba(205,215,235,.3)";
-      ["00","06","12","18"].forEach(function(s,i){var q=pt(1,A0+i*Math.PI/2),dx=i===1?-18:i===3?18:0,dy=i===0?14:i===2?-14:0;g.fillText(s,q[0]+dx,q[1]+dy)})}
-    if(t!=null&&o.label){var phi2=A0+TAU*t,q2=pt(1,phi2),up=Math.sin(phi2)<0;g.font="500 11px ui-monospace,'SF Mono',Menlo,monospace";g.fillStyle="rgba(231,237,247,.85)";g.fillText(o.label,q2[0],q2[1]+(up?-16:16))}
-  }
-  var orb=$("#orbit"),OV={p:0},OT={t:null,label:""},oAnim=0;
-  function drawDay(){orbitDraw(orb,{t:OT.t,p:OV.p,label:OT.label,hours:true})}
-  function setOrbit(p,t,label){
-    OT.t=t;OT.label=label;cancelAnimationFrame(oAnim);
-    if(reduce||Math.abs(p-OV.p)<.001){OV.p=p;drawDay();return}
-    var from=OV.p,t0=performance.now();
-    (function step(now){var q=Math.min(1,(now-t0)/700),e=1-Math.pow(1-q,3);OV.p=from+(p-from)*e;drawDay();if(q<1)oAnim=requestAnimationFrame(step)})(t0);
-  }
-  function sizeOrbit(){if(orb.offsetParent&&fitCanvas(orb))drawDay()}
-  if(window.ResizeObserver)new ResizeObserver(sizeOrbit).observe($("#orbitSlot"));
-
   /* ---------- Dia ---------- */
   function taskLi(t,opts){
     opts=opts||{};
@@ -948,8 +907,6 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
         '<button class="del" data-a="del" title="Apagar" aria-label="Apagar">'+ICON.trash+'</button>'+
       '</div></li>';
   }
-  var clockFmt=new Intl.DateTimeFormat("pt-BR",{timeZone:"America/Bahia",hour:"2-digit",minute:"2-digit"});
-  function dayFrac(){var p=new Intl.DateTimeFormat("en-GB",{timeZone:"America/Bahia",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date()).split(":");return ((+p[0]%24)*60+(+p[1]))/1440}
   var lastDay=null;
   function renderDay(){
     var k=S.cur,t=todayKey();
@@ -962,13 +919,11 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
     var rs=routineOn(k),rd=rs.filter(function(r){return rDone(k,r.id)}).length;
     var left=open.length+(rs.length-rd),total=list.length+rs.length;
 
-    // número, resumo e órbita
+    // resumo numa linha
     var same=lastDay===k;lastDay=k;if(!same)$("#coreNum").dataset.ready="";
-    setNum($("#coreNum"),String(left),1);
-    $("#coreLbl").textContent=!total?"sem tarefas":left===0?"tudo concluído":left===1?"pendente":"pendentes";
+    setNum($("#coreNum"),String(left),1);$("#coreNum").hidden=!left;
+    $("#coreLbl").textContent=!total?"Sem tarefas":left===0?"Tudo concluído":left===1?"pendente":"pendentes";
     $("#stT").textContent=done.length+"/"+list.length;$("#stR").textContent=rd+"/"+rs.length;
-    setOrbit(total?(done.length+rd)/total:0,k===t?dayFrac():null,k===t?clockFmt.format(new Date()):"");
-    sizeOrbit();
 
     // rotina do dia
     $("#rProg").textContent=rs.length?rd+"/"+rs.length:"";
@@ -977,8 +932,7 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
       return '<li><button class="rchip'+(on?' done':'')+'" data-rid="'+r.id+'" role="checkbox" aria-checked="'+on+'">'+chk(on)+'<span>'+esc(r.title)+'</span></button></li>';
     }).join(""):'<li class="rempty">Sem rotina neste dia.</li>';
 
-    // painel: tarefas
-    $("#dCount").textContent=list.length?done.length+"/"+list.length:"";
+    // tarefas
     var h=open.map(function(x){return taskLi(x,{drag:true,tomorrow:true})}).join("");
     if(!list.length)h='<li class="empty">Nenhuma tarefa neste dia.</li>';
     else if(!open.length)h='<li class="empty">Todas as tarefas concluídas.</li>';
@@ -1185,21 +1139,17 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
   window.addEventListener("beforeunload",function(){if(saveId)flushSave()});
 
   /* ---------- Modo foco (transitions.dev 06 · modal) ---------- */
-  var focusOn=false,focusDay=null,fDoneOpen=false,fOrb=$("#fOrbit");
+  var focusOn=false,focusDay=null,fDoneOpen=false;
   var timer={len:25*60,left:25*60,run:false,int:null};
   function fmtTimer(){var s=Math.max(0,timer.left);return pad(Math.floor(s/60))+":"+pad(s%60)}
   function openFocus(){focusOn=true;var f=$("#focus");f.classList.remove("is-closing");f.classList.add("is-open");document.body.classList.add("focus-mode");renderFocus();tick()}
   function closeFocus(){focusOn=false;var f=$("#focus");f.classList.remove("is-open");f.classList.add("is-closing");document.body.classList.remove("focus-mode");setTimeout(function(){f.classList.remove("is-closing")},modalCloseMs);render()}
-  function drawFocus(pct){
-    if(pct==null)pct=fOrb._pct||0;fOrb._pct=pct;
-    if(fitCanvas(fOrb))orbitDraw(fOrb,{t:1-timer.left/timer.len,p:pct});
-  }
+  function drawFocus(){$("#fBar").style.transform="scaleX("+(1-timer.left/timer.len).toFixed(4)+")"}
   function renderFocus(){
     var k=S.view==="day"?S.cur:todayKey();focusDay=k;
     var ts=tasksOn(k),rs=routineOn(k);
     var items=ts.map(function(x){return {id:x.id,title:x.title,done:x.done,type:"t"}}).concat(rs.map(function(r){return {id:r.id,title:r.title,done:rDone(k,r.id),type:"r"}}));
     var open=items.filter(function(x){return !x.done}),done=items.filter(function(x){return x.done});
-    var pct=items.length?done.length/items.length:0;
     $("#fHero").innerHTML='<h1>'+(open.length?(open.length===1?"1 pendente":open.length+" pendentes"):"Tudo concluído")+'</h1><p>'+(k===todayKey()?"Hoje":fmtDay(k))+' · '+done.length+' de '+items.length+' concluídas</p>';
     function fItem(x,now){return '<button class="f-item'+(now?' now':'')+(x.done?' isdone':'')+'" data-fid="'+x.id+'" data-ft="'+x.type+'">'+chk(x.done)+'<span class="txt">'+esc(x.title)+'</span>'+(now?'<span class="kind">agora</span>':'')+'</button>'}
     var tOpen=open.filter(function(x){return x.type==="t"}),rOpenL=open.filter(function(x){return x.type==="r"});
@@ -1223,7 +1173,7 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
     document.querySelectorAll("#fBody .f-list").forEach(function(l){sortable(l,".f-item:not(.isdone)")});
     $("#fCtl").innerHTML='<button class="btn primary" data-ft2="toggle">'+(timer.run?"Pausar":"Iniciar")+'</button><button class="btn" data-ft2="mode" title="Trocar duração"'+(timer.run?' disabled':'')+'>'+(timer.len/60)+' min</button>'+(timer.left!==timer.len?'<button class="btn" data-ft2="reset">Zerar</button>':'');
     $("#fTimer").textContent=fmtTimer();$("#fState").textContent=timer.run?"Focando":(timer.left!==timer.len?"Pausado":"Foco");
-    drawFocus(pct);
+    drawFocus();
   }
   function timerToggle(){
     timer.run=!timer.run;
@@ -1252,7 +1202,6 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
   });
   $("#fExit").onclick=closeFocus;
   $("#fAddForm").addEventListener("submit",function(e){e.preventDefault();var i=$("#fAdd");addTask(i.value,focusDay);i.value=""});
-  window.addEventListener("resize",function(){if(focusOn)drawFocus()});
 
   /* ---------- eventos: Dia ---------- */
   $("#dAddForm").addEventListener("submit",function(e){e.preventDefault();var i=$("#dAdd");addTask(i.value,S.cur);i.value=""});
@@ -1383,12 +1332,7 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none}
     if(S.view==="month"&&e.key==="ArrowRight")$("#mNext").click();
   });
 
-  /* relógio (Salvador) e virada do dia */
-  var lastMin="";
-  setInterval(function(){
-    var m=clockFmt.format(new Date());if(m===lastMin)return;lastMin=m;
-    if(S.view==="day"&&S.cur===todayKey()){OT.t=dayFrac();OT.label=m;drawDay()}
-  },5000);
+  /* virada do dia */
   var lastToday=todayKey();
   setInterval(function(){var t=todayKey();if(t!==lastToday){if(S.cur===lastToday)S.cur=t;lastToday=t;render()}},60000);
 
