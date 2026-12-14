@@ -82,13 +82,14 @@ ul{list-style:none;margin:0;padding:0}
 .chk:hover{border-color:var(--mu)}
 .chk svg{width:15px;height:15px;stroke-width:3}
 .done .chk{background:var(--ac);border-color:var(--ac);color:#00131f}
-.marca .chk{animation:marca .4s cubic-bezier(.3,1.6,.5,1)}
-.marca .chk path{stroke-dasharray:22;stroke-dashoffset:22;animation:traco .28s .1s ease-out forwards}
-.marca .t{animation:apaga .45s ease-out}
-@keyframes marca{0%{transform:scale(.72)}55%{transform:scale(1.14)}100%{transform:scale(1)}}
+.marca .chk{animation:marca .3s cubic-bezier(.34,1.56,.64,1);will-change:transform}
+.marca .chk path{stroke-dasharray:22;stroke-dashoffset:22;animation:traco .2s .06s ease-out forwards}
+.marca .t{animation:apaga .3s ease-out}
+.task.marca .acts,.task.marca .hora:not(.tem){opacity:0}
+@keyframes marca{0%{transform:scale(.82)}55%{transform:scale(1.1)}100%{transform:scale(1)}}
 @keyframes traco{to{stroke-dashoffset:0}}
 @keyframes apaga{from{color:var(--tx);text-decoration-color:transparent}}
-.task.fecha{min-height:0;height:0!important;padding-top:0;padding-bottom:0;opacity:0;overflow:hidden;border-bottom-color:transparent;transition:height .3s ease,padding .3s ease,opacity .22s ease,border-color .3s}
+
 .task .t{flex:1;min-width:0;font-size:19px;line-height:1.35;overflow-wrap:anywhere;cursor:text;outline:0;padding:2px 0}
 .task .t[contenteditable=true]{background:var(--s2);border-radius:6px;padding:2px 6px;margin:0 -6px}
 .done .t{color:var(--mu2);text-decoration:line-through;text-decoration-color:#3c3c44}
@@ -390,15 +391,30 @@ function toggleRotina(k,id){
 /* ---------- desenho ---------- */
 var tAgenda=null;
 function editando(){var a=document.activeElement;return !!a&&(a.isContentEditable||(a.tagName==="INPUT"&&!!a.closest(".task,.ritem")))}
-var segura=0;
+var segura=0,flip=0,MOVE=!matchMedia("(prefers-reduced-motion: reduce)").matches&&!!Element.prototype.animate;
 function agenda(){if(tAgenda)return;tAgenda=requestAnimationFrame(function(){tAgenda=null;if(!editando()&&!segura)render()})}
-// marcar como feita: o check enche, o texto risca e (em Hoje/Amanhã) a linha fecha antes de ir pra Concluídas
+function seguraPor(ms){segura++;setTimeout(function(){segura--;agenda()},ms)}
+// Marcar como feita. Só transform/opacidade (leves): o check pula e risca na hora; em Hoje/Amanhã a linha some
+// e as de baixo sobem deslizando. Salva no banco depois da animação, pra gravação não disputar com ela.
 function marcar(li,salva){
   if(li.classList.contains("marca"))return;
-  segura++;li.classList.add("done","marca");salva();
-  var fecha=!!li.closest("#v-dias")&&!li.dataset.rid;
-  if(fecha)setTimeout(function(){li.style.height=li.offsetHeight+"px";void li.offsetHeight;li.classList.add("fecha")},650);
-  setTimeout(function(){segura--;agenda()},fecha?960:520);
+  li.classList.add("done","marca");segura++;
+  var fecha=MOVE&&!!li.closest("#v-dias")&&!li.dataset.rid;
+  if(fecha)setTimeout(function(){li.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateX(10px)"}],{duration:170,easing:"ease-in",fill:"forwards"})},300);
+  setTimeout(function(){segura--;flip=fecha;salva();agenda();if(fecha)requestAnimationFrame(function(){seguraPor(340)})},fecha?470:330);
+}
+// Redesenha as colunas e faz quem mudou de lugar deslizar até o novo (FLIP); quem é novo aparece suave.
+function chaveEl(el){return el.dataset.id?"t"+el.dataset.id:el.dataset.rid?"r"+el.dataset.rid:el.classList.contains("sub")?"s"+el.textContent.split(" ")[0]:el.dataset.feitas?"f":"v"}
+function deslizando(cols,faz){
+  var SEL=".task,.sub,.feitas,.vazio-msg",antes={};
+  cols.forEach(function(c,i){c.querySelectorAll(SEL).forEach(function(el){antes[i+chaveEl(el)]=el.getBoundingClientRect().top})});
+  faz();
+  cols.forEach(function(c,i){c.querySelectorAll(SEL).forEach(function(el){
+    var y=antes[i+chaveEl(el)];
+    if(y===undefined){el.animate([{opacity:0},{opacity:1}],{duration:220,delay:80,easing:"ease-out",fill:"backwards"});return}
+    var dy=y-el.getBoundingClientRect().top;
+    if(Math.abs(dy)>.5)el.animate([{transform:"translateY("+dy+"px)"},{transform:"none"}],{duration:300,easing:"cubic-bezier(.2,.8,.2,1)"});
+  })});
 }
 document.addEventListener("focusout",function(){setTimeout(agenda,0)});
 
@@ -440,9 +456,9 @@ function coluna(k,ctx){
   return s;
 }
 function renderDias(){
-  var a=$("#colHoje"),b=$("#colAmanha"),sa=a.scrollTop,sb=b.scrollTop;
-  a.innerHTML=coluna(hoje(),"hoje");b.innerHTML=coluna(amanha(),"amanha");
-  a.scrollTop=sa;b.scrollTop=sb;
+  var a=$("#colHoje"),b=$("#colAmanha"),sa=a.scrollTop,sb=b.scrollTop,f=flip;flip=0;
+  var faz=function(){a.innerHTML=coluna(hoje(),"hoje");b.innerHTML=coluna(amanha(),"amanha");a.scrollTop=sa;b.scrollTop=sb};
+  if(f)deslizando([a,b],faz);else faz();
 }
 function renderMes(){
   var m=S.mes,p=m.split("-"),y=+p[0],mo=+p[1]-1;
