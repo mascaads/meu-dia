@@ -53,6 +53,10 @@ input[type=time]::-webkit-calendar-picker-indicator{display:none}
 .hbox.vazio input{color:var(--mu2)}
 .btnp{height:42px;padding:0 18px;border-radius:10px;background:var(--tx);color:#000;font-size:15px;font-weight:650;display:inline-flex;align-items:center;text-decoration:none}
 .btnp:hover{background:#fff}
+.btnp:disabled{opacity:.35;cursor:default;background:var(--tx)}
+.micb{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--s2);color:var(--mu)}
+.micb:hover{color:var(--tx);background:var(--s3)}
+.micb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 .btn2{height:40px;padding:0 15px;border-radius:10px;border:1px solid var(--line2);color:var(--tx);font-size:15px;font-weight:560}
 .btn2:hover{background:var(--s2)}
 .btn2.perigo{color:var(--late)}
@@ -208,6 +212,25 @@ ul{list-style:none;margin:0;padding:0}
 .card .okline{display:flex;align-items:center;gap:9px;color:var(--tx);font-weight:600}
 .card .okline i{width:9px;height:9px;border-radius:50%;background:var(--ok)}
 
+/* ditado */
+.card.voz{width:min(660px,94vw);outline:0}
+.vozst{display:flex;align-items:center;gap:9px;margin:-6px 0 14px;color:var(--mu);font-size:14px}
+.vozst:empty,.vozst.sem{display:none}
+.vozdot{width:9px;height:9px;border-radius:50%;background:var(--mu2);flex:none}
+.voz.on .vozdot{background:var(--late);animation:pisca 1.1s ease-in-out infinite alternate}
+@keyframes pisca{to{opacity:.3}}
+.vozTx{min-height:104px;max-height:36vh;overflow:auto;margin:0;font-size:19px;line-height:1.5;color:var(--tx)!important}
+.vozTx.vazio{color:var(--mu2)!important;font-size:17px}
+.vozL{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:54vh;overflow:auto}
+.vozL li{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 10px;border-radius:12px;background:var(--s1);border:1px solid var(--line)}
+.vozL li.off .vt{color:var(--mu2);text-decoration:line-through}
+.vozL .chk{cursor:pointer;width:24px;height:24px}
+.vozL .chk[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#00131f}
+.vozL .vt{flex:1;min-width:0;height:40px;background:none;border:0;outline:0;font-size:16px;color:var(--tx)}
+.vozL .vdia{position:relative;display:flex;align-items:center;height:36px;padding:0 11px;border-radius:9px;background:var(--s2);color:var(--tx);font-size:14px;font-weight:560;white-space:nowrap;cursor:pointer}
+.vozL .vdia input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.vozL .hbox{height:36px}
+.vozL .hbox input{width:62px;font-size:14px}
 .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:12px;background:#1b1b1f;border:1px solid var(--line2);font-size:15px;transition:opacity .2s,transform .2s;z-index:30}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{color:var(--ac);font-weight:600}
@@ -240,6 +263,7 @@ ul{list-style:none;margin:0;padding:0}
       <label aria-pressed="false" id="outro"><span id="outroTxt">Outro dia</span><input type="date" id="addData" aria-label="Outro dia"></label>
     </div>
     <label class="hbox vazio" id="addHB" title="Horário (opcional)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="addH" aria-label="Horário"></label>
+    <button type="button" class="micb" id="micB" hidden title="Ditar tarefas" aria-label="Ditar tarefas"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
     <button class="btnp">Adicionar</button>
   </form>
 
@@ -305,6 +329,14 @@ ul{list-style:none;margin:0;padding:0}
 <div class="modal" id="ask" hidden><div class="card" role="dialog" aria-modal="true">
   <h2 id="askT"></h2><p id="askP"></p>
   <div class="btns"><button class="btn2" id="askNo">Cancelar</button><button class="btn2 perigo" id="askOk">Apagar</button></div>
+</div></div>
+<div class="modal" id="voz" hidden><div class="card voz" id="vozCard" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="vozT">
+  <h2 id="vozT">Fale suas tarefas</h2>
+  <div class="vozst" id="vozStBox"><i class="vozdot"></i><span id="vozSt"></span></div>
+  <p class="vozTx" id="vozTx"></p>
+  <ul class="vozL" id="vozL" hidden></ul>
+  <p class="msg" id="vozMsg"></p>
+  <div class="btns"><button class="btn2" id="vozNo">Cancelar</button><button class="btnp" id="vozOk" disabled>Pronto</button></div>
 </div></div>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Desfazer</button></div>
 
@@ -569,11 +601,102 @@ document.addEventListener("change",function(e){
   if(a==="dia"&&e.target.value){mover(li.dataset.id,e.target.value);toast("Foi pra "+fmtDia(e.target.value))}
 });
 document.addEventListener("keydown",function(e){
+  if(!$("#voz").hidden){if(e.key==="Escape"){e.preventDefault();vozFecha()}else if(e.key==="Enter"&&vz.acao&&e.target.tagName!=="BUTTON"){e.preventDefault();vz.acao()}return}
   if(e.key==="Escape"){if(!$("#tg").hidden)fechaTg();else if(!$("#ask").hidden)$("#ask").hidden=true;return}
   var t=e.target;if(t.isContentEditable||/INPUT|TEXTAREA/.test(t.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
   var m={h:"dias",m:"mes",r:"rot",a:"notas"}[e.key.toLowerCase()];
   if(m){e.preventDefault();vai(m)}
   if(e.key.toLowerCase()==="n"&&S.view==="dias"){e.preventDefault();$("#addT").focus()}
+});
+
+/* ---------- ditado: só no Brain (o Mac grava e transcreve); o servidor todo-voz separa em tarefas ---------- */
+var VOZ=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.voz;
+var VURL="https://lxantvtphyfvuoovztaq.supabase.co/functions/v1/todo-voz";
+var vz={estado:"",texto:"",acao:null};   // estado: liga → ouvindo → fecha → separa → revisa
+var RELOGIO='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+if(VOZ)$("#micB").hidden=false;
+function vozSt(estado,txt){vz.estado=estado;$("#vozCard").classList.toggle("on",estado==="ouvindo");$("#vozSt").textContent=txt||"";$("#vozStBox").classList.toggle("sem",!txt)}
+function vozTx(t){var p=$("#vozTx");p.classList.toggle("vazio",!t);p.textContent=t||"Fale do seu jeito, uma coisa atrás da outra. Ex.: “ligar pro contador, amanhã às 3 reunião com o Adailton, sexta pagar o boleto da internet”.";p.scrollTop=p.scrollHeight}
+function vozMsg(t,erro){var m=$("#vozMsg");m.textContent=t||"";m.classList.toggle("erro",!!erro)}
+function vozBotao(txt,acao){var b=$("#vozOk");b.textContent=txt;b.disabled=!acao;vz.acao=acao}
+function vozAbre(){
+  if(!VOZ)return;
+  vz.texto="";$("#voz").hidden=false;$("#vozT").textContent="Fale suas tarefas";
+  $("#vozTx").hidden=false;$("#vozL").hidden=true;$("#vozL").innerHTML="";
+  vozTx("");vozMsg("");vozBotao("Pronto",null);vozSt("liga","Ligando o microfone…");$("#vozCard").focus();
+  VOZ.postMessage({op:"start"});
+}
+function vozFecha(){
+  if(/liga|ouvindo|fecha/.test(vz.estado))VOZ.postMessage({op:"cancel"});
+  vz.estado="";vz.acao=null;$("#voz").hidden=true;$("#addT").focus();
+}
+window.vozGravando=function(){
+  if(vz.estado!=="liga")return;
+  vozSt("ouvindo","Ouvindo… quando terminar, clique em Pronto");
+  vozBotao("Pronto",function(){VOZ.postMessage({op:"stop"});vozSt("fecha","Terminando…");vozBotao("Pronto",null)});
+};
+window.vozParcial=function(t){if(vz.estado==="ouvindo"||vz.estado==="fecha"){vz.texto=t;vozTx(t)}};
+window.vozFim=function(t){
+  if(vz.estado!=="ouvindo"&&vz.estado!=="fecha")return;
+  vz.texto=(t||vz.texto||"").trim();vozTx(vz.texto);
+  if(!vz.texto){vozSt("","");vozMsg("Não ouvi nada. Confira se o microfone certo está ligado.",true);vozBotao("Gravar de novo",vozAbre);return}
+  vozSepara();
+};
+window.vozErro=function(m){if(!vz.estado)return;vozSt("","");vozMsg(m,true);vozBotao("Tentar de novo",vozAbre)};
+async function vozSepara(){
+  vozSt("separa","Separando as tarefas…");vozMsg("");vozBotao("Adicionar",null);
+  try{
+    var r=await fetch(VURL,{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({texto:vz.texto,hoje:hoje()})});
+    var j=await r.json().catch(function(){return {}});
+    if(vz.estado!=="separa")return;   // fechou enquanto esperava
+    if(!r.ok||!j.tarefas)throw new Error(j.erro||"O servidor não respondeu.");
+    if(!j.tarefas.length){vozSt("","");vozMsg("Não achei nenhuma tarefa no que você falou.",true);vozBotao("Gravar de novo",vozAbre);return}
+    vozLista(j.tarefas);
+  }catch(e){
+    if(vz.estado!=="separa")return;
+    vozSt("","");vozMsg("Não consegui separar agora: "+(e.message||"sem internet?"),true);vozBotao("Tentar de novo",vozSepara);
+  }
+}
+function diaNome(k){var d=parse(k);return k===hoje()?"Hoje":k===amanha()?"Amanhã":cap(WD[d.getDay()]).slice(0,3)+" "+fmtCurto(k)}
+function vozLista(ts){
+  vozSt("revisa","");$("#vozTx").hidden=true;
+  var L=$("#vozL");L.hidden=false;
+  L.innerHTML=ts.map(function(t){
+    return '<li><button type="button" class="chk" aria-pressed="true" aria-label="Incluir esta tarefa"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'+
+      '<input class="vt" value="'+esc(t.titulo)+'" maxlength="300" aria-label="Tarefa">'+
+      '<label class="vdia"><span>'+diaNome(t.data)+'</span><input type="date" min="'+hoje()+'" value="'+esc(t.data)+'" aria-label="Dia"></label>'+
+      '<label class="hbox'+(t.hora?'':' vazio')+'" title="Horário (opcional)">'+RELOGIO+'<input type="time" value="'+esc(t.hora)+'" aria-label="Horário"></label></li>';
+  }).join("");
+  vozConta();
+  $("#vozOk").focus();
+}
+function vozConta(){
+  var n=$("#vozL").querySelectorAll(".chk[aria-pressed=true]").length;
+  $("#vozT").textContent=$("#vozL").children.length===1?"1 tarefa":$("#vozL").children.length+" tarefas";
+  vozBotao(n===1?"Adicionar 1 tarefa":n?"Adicionar "+n+" tarefas":"Adicionar",n?vozAdiciona:null);
+}
+function vozAdiciona(){
+  var n=0,fora=0;
+  $("#vozL").querySelectorAll("li").forEach(function(li){
+    if(li.querySelector(".chk").getAttribute("aria-pressed")!=="true")return;
+    var t=li.querySelector(".vt").value.trim(),d=li.querySelector("input[type=date]").value||hoje();
+    if(!t)return;
+    addTask(t,d,null,li.querySelector("input[type=time]").value);n++;if(d!==hoje())fora++;
+  });
+  vz.estado="";vz.acao=null;$("#voz").hidden=true;$("#addT").focus();
+  if(n)toast((n===1?"1 tarefa adicionada":n+" tarefas adicionadas")+(fora?" · "+fora+" pra outros dias":""));
+}
+$("#micB").onclick=vozAbre;
+$("#vozNo").onclick=vozFecha;
+$("#vozOk").onclick=function(){if(vz.acao)vz.acao()};
+$("#vozL").addEventListener("click",function(e){
+  var b=e.target.closest(".chk");if(!b)return;
+  var on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);b.closest("li").classList.toggle("off",!on);vozConta();
+});
+$("#vozL").addEventListener("change",function(e){
+  var i=e.target;
+  if(i.type==="date"){if(!i.value||i.value<hoje())i.value=hoje();i.previousElementSibling.textContent=diaNome(i.value)}
+  if(i.type==="time")hboxVazio(i);
 });
 
 /* ---------- avisos e confirmação ---------- */
