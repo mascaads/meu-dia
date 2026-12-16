@@ -49,8 +49,8 @@ nav button[aria-selected=true]{color:var(--tx);background:var(--s3)}
 .seg label input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .hbox{display:flex;align-items:center;gap:7px;height:42px;padding:0 10px;border-radius:10px;background:var(--s2);color:var(--mu)}
 .hbox input{background:none;border:0;outline:0;font-size:16px;width:92px;color:var(--tx)}
-input[type=time]::-webkit-calendar-picker-indicator{display:none}
-.hbox.vazio input{color:var(--mu2)}
+.hbox input::placeholder,.hora input::placeholder{color:var(--mu2)}
+.hbox.erro,.hora.erro{box-shadow:inset 0 0 0 1px var(--late)}
 .btnp{height:42px;padding:0 18px;border-radius:10px;background:var(--tx);color:#000;font-size:15px;font-weight:650;display:inline-flex;align-items:center;text-decoration:none}
 .btnp:hover{background:#fff}
 .btnp:disabled{opacity:.35;cursor:default;background:var(--tx)}
@@ -102,7 +102,6 @@ ul{list-style:none;margin:0;padding:0}
 .hora input{background:none;border:0;outline:0;font-size:16px;font-variant-numeric:tabular-nums;color:var(--tx);width:86px}
 .hora:not(.tem){opacity:0}
 .task:hover .hora,.hora:focus-within{opacity:1}
-.hora:not(.tem) input{color:var(--mu2)}
 .hora.late input{color:var(--late)}
 .hora:hover,.hora:focus-within{background:var(--s2)}
 .done .hora input{color:var(--mu2)}
@@ -262,7 +261,7 @@ ul{list-style:none;margin:0;padding:0}
       <button type="button" data-d="amanha" aria-pressed="false">Amanhã</button>
       <label aria-pressed="false" id="outro"><span id="outroTxt">Outro dia</span><input type="date" id="addData" aria-label="Outro dia"></label>
     </div>
-    <label class="hbox vazio" id="addHB" title="Horário (opcional)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="addH" aria-label="Horário"></label>
+    <label class="hbox" id="addHB" title="Horário (opcional): 9:30, 930 ou 14h"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input id="addH" class="hr" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Horário" aria-label="Horário (opcional)"></label>
     <button type="button" class="micb" id="micB" hidden title="Ditar tarefas" aria-label="Ditar tarefas"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
     <button class="btnp">Adicionar</button>
   </form>
@@ -287,7 +286,7 @@ ul{list-style:none;margin:0;padding:0}
       <h2 id="sT"></h2>
       <form class="add mini" id="sAddF" autocomplete="off">
         <input id="sAdd" placeholder="Nova tarefa nesse dia" maxlength="300">
-        <label class="hbox vazio" title="Horário (opcional)"><input type="time" id="sAddH" aria-label="Horário"></label>
+        <label class="hbox" title="Horário (opcional): 9:30, 930 ou 14h"><input id="sAddH" class="hr" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Horário" aria-label="Horário (opcional)"></label>
       </form>
       <ul id="sList"></ul>
       <h3 id="mLT">Do mês, sem dia marcado</h3>
@@ -457,7 +456,7 @@ function linha(t,ctx){
     '<button class="chk" data-a="ok" aria-label="Concluir">'+IC.ok+'</button>'+
     '<span class="t" data-a="edit">'+esc(t.title)+'</span>'+
     (ctx==="atrasada"?'<span class="quando">'+(t.date===addDays(h,-1)?"ontem":fmtCurto(t.date))+'</span>':"")+
-    (ctx==="mes"?"":'<label class="hora'+(t.time?' tem':'')+(late?' late':'')+'" title="Horário"><input type="time" data-a="hora" value="'+(t.time||"")+'" aria-label="Horário"></label>')+
+    (ctx==="mes"?"":'<label class="hora'+(t.time?' tem':'')+(late?' late':'')+'" title="Horário"><input data-a="hora" class="hr" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Horário" value="'+(t.time||"")+'" aria-label="Horário"></label>')+
     '<span class="acts">'+mv+
       '<label class="ic" title="Mudar o dia">'+IC.cal+'<input type="date" data-a="dia" value="'+(t.date||"")+'" aria-label="Mudar o dia"></label>'+
       '<button class="ic x" data-a="del" title="Apagar" aria-label="Apagar">'+IC.x+'</button>'+
@@ -541,18 +540,36 @@ function setAddDia(d){
 }
 document.querySelectorAll("#addDia [data-d]").forEach(function(b){b.onclick=function(){setAddDia(b.dataset.d);$("#addT").focus()}});
 $("#addData").addEventListener("change",function(){if(this.value){setAddDia(this.value);$("#addT").focus()}});
-function hboxVazio(inp){inp.closest(".hbox").classList.toggle("vazio",!inp.value)}
-["#addH","#sAddH"].forEach(function(s){$(s).addEventListener("input",function(){hboxVazio(this)})});
+/* horário é texto livre: "9", "930", "9:30", "14h", "14h30" → "HH:MM"; vazio = sem horário; não entendeu = null.
+   (o campo de hora nativo travava o Adicionar no Brain com "valor inválido" e mostrava 12:30 mesmo vazio) */
+function lerHora(v){
+  v=String(v||"").trim().toLowerCase().replace(/\s+/g,"");
+  if(!v)return "";
+  var m=v.match(/^(\d{1,2})(?:[:h.]?(\d{2}))?h?$/);
+  if(!m||+m[1]>23||+(m[2]||0)>59)return null;
+  return pad(+m[1])+":"+(m[2]||"00");
+}
+function horaErrada(i){i.parentNode.classList.add("erro");toast("Não entendi o horário. Escreva tipo 9:30 ou 14h, ou deixe em branco.");i.focus();i.select()}
+document.addEventListener("input",function(e){var i=e.target;if(i.classList&&i.classList.contains("hr"))i.parentNode.classList.remove("erro")},true);
+document.addEventListener("focusout",function(e){
+  var i=e.target;if(!i.classList||!i.classList.contains("hr"))return;
+  var v=lerHora(i.value);if(v===null)i.parentNode.classList.add("erro");else i.value=v;
+},true);
 $("#addF").addEventListener("submit",function(e){
   e.preventDefault();var t=$("#addT").value;if(!t.trim())return;
   var d=S.addDia==="hoje"?hoje():S.addDia==="amanha"?amanha():S.addDia;
-  addTask(t,d,null,$("#addH").value);
-  $("#addT").value="";$("#addH").value="";hboxVazio($("#addH"));$("#addData").value="";
+  var hr=lerHora($("#addH").value);if(hr===null)return horaErrada($("#addH"));
+  addTask(t,d,null,hr);
+  $("#addT").value="";$("#addH").value="";$("#addData").value="";
   if(d!==hoje())toast(d===amanha()?"Foi pra amanhã":"Foi pra "+fmtDia(d));
   setAddDia("hoje");$("#addT").focus();
 });
-$("#sAddF").addEventListener("submit",function(e){e.preventDefault();addTask($("#sAdd").value,S.sel,null,$("#sAddH").value);$("#sAdd").value="";$("#sAddH").value="";hboxVazio($("#sAddH"))});
-$("#sAdd").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("#sAddF").requestSubmit()}});
+$("#sAddF").addEventListener("submit",function(e){
+  e.preventDefault();if(!$("#sAdd").value.trim())return;
+  var hr=lerHora($("#sAddH").value);if(hr===null)return horaErrada($("#sAddH"));
+  addTask($("#sAdd").value,S.sel,null,hr);$("#sAdd").value="";$("#sAddH").value="";$("#sAdd").focus();
+});
+["#sAdd","#sAddH"].forEach(function(q){$(q).addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("#sAddF").requestSubmit()}})});
 $("#mAddF").addEventListener("submit",function(e){e.preventDefault();addTask($("#mAdd").value,"",S.mes);$("#mAdd").value=""});
 $("#rAddF").addEventListener("submit",function(e){
   e.preventDefault();var t=$("#rAdd").value.trim();if(!t)return;var ref=C.routine.doc();
@@ -597,13 +614,17 @@ document.addEventListener("click",function(e){
 });
 document.addEventListener("change",function(e){
   var a=e.target.dataset&&e.target.dataset.a,li=e.target.closest(".task");if(!a||!li||!li.dataset.id)return;
-  if(a==="hora")patch(li.dataset.id,{time:e.target.value||""});
+  if(a==="hora"){
+    var hr=lerHora(e.target.value),t0=S.tasks[li.dataset.id];
+    if(hr===null){e.target.value=(t0&&t0.time)||"";toast("Não entendi o horário. Escreva tipo 9:30 ou 14h.");return}
+    if(t0&&(t0.time||"")!==hr)patch(li.dataset.id,{time:hr});
+  }
   if(a==="dia"&&e.target.value){mover(li.dataset.id,e.target.value);toast("Foi pra "+fmtDia(e.target.value))}
 });
 document.addEventListener("keydown",function(e){
   if(!$("#voz").hidden){if(e.key==="Escape"){e.preventDefault();vozFecha()}else if(e.key==="Enter"&&vz.acao&&e.target.tagName!=="BUTTON"){e.preventDefault();vz.acao()}return}
   if(e.key==="Escape"){if(!$("#tg").hidden)fechaTg();else if(!$("#ask").hidden)$("#ask").hidden=true;return}
-  var t=e.target;if(t.isContentEditable||/INPUT|TEXTAREA/.test(t.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
+  var t=e.target;if(e.key==="Enter"&&t.dataset&&t.dataset.a==="hora"){t.blur();return}if(t.isContentEditable||/INPUT|TEXTAREA/.test(t.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
   var m={h:"dias",m:"mes",r:"rot",a:"notas"}[e.key.toLowerCase()];
   if(m){e.preventDefault();vai(m)}
   if(e.key.toLowerCase()==="n"&&S.view==="dias"){e.preventDefault();$("#addT").focus()}
@@ -665,7 +686,7 @@ function vozLista(ts){
     return '<li><button type="button" class="chk" aria-pressed="true" aria-label="Incluir esta tarefa"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'+
       '<input class="vt" value="'+esc(t.titulo)+'" maxlength="300" aria-label="Tarefa">'+
       '<label class="vdia"><span>'+diaNome(t.data)+'</span><input type="date" min="'+hoje()+'" value="'+esc(t.data)+'" aria-label="Dia"></label>'+
-      '<label class="hbox'+(t.hora?'':' vazio')+'" title="Horário (opcional)">'+RELOGIO+'<input type="time" value="'+esc(t.hora)+'" aria-label="Horário"></label></li>';
+      '<label class="hbox" title="Horário (opcional)">'+RELOGIO+'<input class="hr" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Horário" value="'+esc(t.hora)+'" aria-label="Horário"></label></li>';
   }).join("");
   vozConta();
   $("#vozOk").focus();
@@ -676,12 +697,14 @@ function vozConta(){
   vozBotao(n===1?"Adicionar 1 tarefa":n?"Adicionar "+n+" tarefas":"Adicionar",n?vozAdiciona:null);
 }
 function vozAdiciona(){
-  var n=0,fora=0;
+  var n=0,fora=0,ruim=null;
+  $("#vozL").querySelectorAll("li .hr").forEach(function(i){if(!ruim&&i.closest("li").querySelector(".chk").getAttribute("aria-pressed")==="true"&&lerHora(i.value)===null)ruim=i});
+  if(ruim)return horaErrada(ruim);
   $("#vozL").querySelectorAll("li").forEach(function(li){
     if(li.querySelector(".chk").getAttribute("aria-pressed")!=="true")return;
     var t=li.querySelector(".vt").value.trim(),d=li.querySelector("input[type=date]").value||hoje();
     if(!t)return;
-    addTask(t,d,null,li.querySelector("input[type=time]").value);n++;if(d!==hoje())fora++;
+    addTask(t,d,null,lerHora(li.querySelector(".hr").value));n++;if(d!==hoje())fora++;
   });
   vz.estado="";vz.acao=null;$("#voz").hidden=true;$("#addT").focus();
   if(n)toast((n===1?"1 tarefa adicionada":n+" tarefas adicionadas")+(fora?" · "+fora+" pra outros dias":""));
@@ -696,7 +719,6 @@ $("#vozL").addEventListener("click",function(e){
 $("#vozL").addEventListener("change",function(e){
   var i=e.target;
   if(i.type==="date"){if(!i.value||i.value<hoje())i.value=hoje();i.previousElementSibling.textContent=diaNome(i.value)}
-  if(i.type==="time")hboxVazio(i);
 });
 
 /* ---------- avisos e confirmação ---------- */
